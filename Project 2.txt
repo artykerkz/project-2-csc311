@@ -1,0 +1,233 @@
+import java.util.Arrays;
+
+public class DynamicArray<E> implements Cloneable {
+
+    private E[] array; //array to store the elements
+    private int size; //number of elements stored
+    private int capacity; //total capacity of the array
+
+    public DynamicArray() { //default constructor to create the array w/ capacity of 10
+        capacity = 10;
+        size = 0;
+        array = (E[]) new Object[capacity];
+    }
+
+    public DynamicArray(int cap) { //constructor to allow user to set starting capacity
+        capacity = cap;
+        size = 0;
+        array = (E[]) new Object[capacity];
+    }
+
+    public void addFirst(E e) { //adds an element to the beginning of the array at index 0
+        insertAt(0, e);
+    }
+
+    public void addLast(E e) { //adds element to the end of the array
+        if (size == capacity) { //if the array is full, increase capacity
+            doubleCapacity();
+        }
+
+        array[size] = e; //place element at the next available index
+        size++;
+    }
+
+    public void insertAt(int i, E e) { //inserts an element at specific index
+
+        if (i < 0 || i > size) //prevenets invalid index
+            throw new IndexOutOfBoundsException();
+
+        if (size == capacity) //if array is full, expand it
+            doubleCapacity();
+
+        for (int j = size; j > i; j--) { //shift elements to the right to make space
+            array[j] = array[j - 1];
+        }
+
+        array[i] = e; //insert new the new element
+        size++;
+    }
+
+    public E removeFirst() { //removes the first element
+        return removeAt(0);
+    }
+
+    public E removeLast() { //removes the last element
+
+        if (isEmpty()) //can't remove from an empty array
+            throw new RuntimeException("Array empty");
+
+        E removed = array[size - 1]; //store the element to return later
+        array[size - 1] = null; //remove reference for garbage collection
+        size--;
+
+        if (size <= capacity / 4) //iff the array becomes too empty, this shrinks it
+            halveCapacity();
+
+        return removed;
+    }
+
+    public E removeAt(int i) { //removes element at specific index
+
+        if (i < 0 || i >= size) //check for invalid index
+            throw new IndexOutOfBoundsException();
+
+        E removed = array[i]; //store removed value
+
+        for (int j = i; j < size - 1; j++) { //shift elements to the left
+            array[j] = array[j + 1];
+        }
+
+        array[size - 1] = null; //remove last duplicate reference
+        size--;
+
+        if (size <= capacity / 4) //reduce if array becomes empty
+            halveCapacity();
+
+        return removed;
+    }
+
+    public E getFirst() { //returns first element
+        return array[0];
+    }
+
+    public E get(int i) { //returns element at a specific index
+
+        if (i < 0 || i >= size)
+            throw new IndexOutOfBoundsException();
+
+        return array[i];
+    }
+
+    public E set(int i, E newElem) { //replaces the element at index i with a new element
+
+        if (i < 0 || i >= size)
+            throw new IndexOutOfBoundsException();
+
+        E old = array[i]; //saves old value
+        array[i] = newElem; //replace with new value
+        return old;
+    }
+
+    private void doubleCapacity() { //doubles the capacity when array is full
+
+        capacity *= 2;
+        E[] newArray = (E[]) new Object[capacity]; //creates new array w/ larger capacity
+
+        for (int i = 0; i < size; i++) { //copy existing elements
+            newArray[i] = array[i];
+        }
+
+        array = newArray; //replace old array
+    }
+
+    private void halveCapacity() { //reduces capacity when too much space is unused
+
+        capacity /= 2;
+        E[] newArray = (E[]) new Object[capacity];
+
+        for (int i = 0; i < size; i++) { //copy elements into smaller array
+            newArray[i] = array[i];
+        }
+
+        array = newArray;
+    }
+
+    public E[] toArray() { //returns a new array containing only elements in the list
+        return Arrays.copyOf(array, size);
+    }
+
+    public void trimToSize() { //shrinks array so it matches number of elements
+
+        capacity = size;
+        E[] newArray = (E[]) new Object[capacity];
+
+        for (int i = 0; i < size; i++) {
+            newArray[i] = array[i];
+        }
+
+        array = newArray;
+    }
+
+    public DynamicArray<E> clone() { //creates a copy of the DynamicArray
+
+        DynamicArray<E> copy = new DynamicArray<>(capacity);
+
+        for (int i = 0; i < size; i++) { //copy all elements into new array
+            copy.addLast(array[i]);
+        }
+
+        return copy;
+    }
+
+    public boolean isEmpty() { //returns true if the array is empty
+        return size == 0;
+    }
+
+    public int size() { //returns number of elements stored
+        return size;
+    }
+
+    public void clear() { //removes all elements from array
+
+        for (int i = 0; i < size; i++) { //sets each element to null
+            array[i] = null;
+        }
+
+        size = 0;
+    }
+
+    public String toString() { //returns a string representation of the array
+
+        StringBuilder sb = new StringBuilder("[");
+        for (int i = 0; i < size; i++) {
+            sb.append(array[i]);
+
+            if (i < size - 1)
+                sb.append(", ");
+        }
+
+        sb.append("]");
+        return sb.toString();
+    }
+
+    public boolean equals(Object o) { //checks if two DynamicArrays contain the same elements
+
+        if (!(o instanceof DynamicArray))
+            return false;
+
+        DynamicArray<?> other = (DynamicArray<?>) o;
+
+        if (size != other.size)
+            return false;
+
+        for (int i = 0; i < size; i++) { //compares each element
+            if (!array[i].equals(other.array[i]))
+                return false;
+        }
+
+        return true;
+    }
+
+  public void main(String[] args) { //tests to demonstrate how DynamicArray works
+
+        DynamicArray<Integer> list = new DynamicArray<>(); 
+	
+	//inserts, removes, and accesses elements
+        list.addLast(10);
+        list.addLast(20);
+        list.addFirst(5);
+        list.insertAt(1, 15);
+
+        System.out.println(list); //prints list
+
+        list.removeAt(2);
+
+        System.out.println(list); //prints list 
+
+        System.out.println("First: " + list.getFirst()); //prints first element in list 
+        System.out.println("Size: " + list.size()); //prints size of list
+    }
+}
+
+
+  
